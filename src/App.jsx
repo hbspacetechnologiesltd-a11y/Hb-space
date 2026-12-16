@@ -171,6 +171,25 @@ export default function App() {
     return `${post.type}-${post.id}`;
   }
 
+  async function deletePost(post) {
+    if (!isOwner) return;
+    if (!window.confirm('Delete this post permanently?')) return;
+    try {
+      await request(
+        `/rest/v1/${TABLES[post.type]}?id=eq.${encodeURIComponent(
+          String(post.id)
+        )}`,
+        { method: 'DELETE' },
+        token
+      );
+      setMessage('Post deleted.');
+      if (selected && keyOf(selected) === keyOf(post)) setSelected(null);
+      await refresh();
+    } catch (error) {
+      setMessage('Delete error: ' + error.message);
+    }
+  }
+
   async function openPost(post) {
     setSelected(post);
     setComments([]);
@@ -480,6 +499,12 @@ export default function App() {
     .about-card h3{margin:18px 0 8px;font-size:14px;color:#00d4ff}
     .about-card p{color:#d0d9e7;font-size:13px;line-height:1.8;margin:8px 0}
     .about-card .tagline{color:#00d4ff;font-style:italic;font-size:13px;margin-bottom:14px}
+    .owner-list{display:grid;gap:8px;margin-top:8px}
+    .owner-item{display:flex;align-items:center;gap:8px;background:#17243a;border:1px solid #2b3e58;border-radius:7px;padding:8px 10px}
+    .owner-item .oi-title{flex:1;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .owner-item .oi-cat{font-size:9px;color:#00d4ff;text-transform:uppercase;letter-spacing:1px;flex-shrink:0}
+    .owner-item .oi-del{background:#3a1620;border:1px solid #7a2a3a;color:#ff8a9c;border-radius:5px;padding:4px 9px;font-size:10px;font-weight:bold;flex-shrink:0}
+    .owner-item .oi-del:hover{background:#5a1f2c}
     @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.feed .card{grid-template-columns:1fr}.feed .card img,.feed .thumb,.feed .card video,.feed .placeholder{height:190px}}
     @media(max-width:480px){.grid{grid-template-columns:1fr}.main{width:90%}}
   `;
@@ -560,15 +585,13 @@ export default function App() {
 
                 <div className="about-card">
                   <h2>Building the Future from Nsukka to the World.</h2>
-                  <p className="tagline">
-                    HB Space Technologies Ltd — Our Story
-                  </p>
+                  <p className="tagline">HB Space Technologies Ltd — Our Story</p>
 
                   <p>
                     HB Space Technologies Ltd is an upcoming Nigerian technology
                     company founded by Chukwudera Victor Ugwu (HappyB Comedy).
-                    Based in Nsukka, Enugu State, we are building an ecosystem
-                    of digital products designed to solve real problems and help
+                    Based in Nsukka, Enugu State, we are building an ecosystem of
+                    digital products designed to solve real problems and help
                     people across the world.
                   </p>
 
@@ -581,12 +604,12 @@ export default function App() {
 
                   <h3>What we are building</h3>
                   <p>
-                    Under HB Space, we are developing{' '}
-                    <strong>21 projects</strong>. Our first projects include{' '}
-                    <strong>VICTAIN</strong>, a global creator platform where
-                    people can upload videos, connect, and earn; and{' '}
-                    <strong>HB Accessories</strong>, an online tech store
-                    delivering quality phones, chargers, and gadgets in Nigeria.
+                    Under HB Space, we are developing <strong>21 projects</strong>.
+                    Our first projects include <strong>VICTAIN</strong>, a
+                    global creator platform where people can upload videos,
+                    connect, and earn; and <strong>HB Accessories</strong>, an
+                    online tech store delivering quality phones, chargers, and
+                    gadgets in Nigeria.
                   </p>
 
                   <h3>Our belief</h3>
@@ -598,12 +621,11 @@ export default function App() {
 
                   <h3>Founder &amp; CEO</h3>
                   <p>
-                    Our Founder &amp; CEO,{' '}
-                    <strong>Chukwudera Victor Ugwu</strong>, is a first-year
-                    Music student at the University of Nigeria, Nsukka (UNN), a
-                    comedian, content creator, and entrepreneur. His passion for
-                    creativity and business is the driving force behind HB
-                    Space.
+                    Our Founder &amp; CEO, <strong>Chukwudera Victor Ugwu</strong>,
+                    is a first-year Music student at the University of Nigeria,
+                    Nsukka (UNN), a comedian, content creator, and entrepreneur.
+                    His passion for creativity and business is the driving force
+                    behind HB Space.
                   </p>
 
                   <p>
@@ -624,7 +646,10 @@ export default function App() {
                     </a>
                     <br />
                     📧 Email:{' '}
-                    <a href={`mailto:${EMAIL}`} style={{ color: '#00d4ff' }}>
+                    <a
+                      href={`mailto:${EMAIL}`}
+                      style={{ color: '#00d4ff' }}
+                    >
                       {EMAIL}
                     </a>
                   </p>
@@ -766,6 +791,29 @@ export default function App() {
                   <button className="quiet" onClick={signOut}>
                     Sign out
                   </button>
+                </section>
+
+                <section className="panel">
+                  <h3>All posts ({posts.length})</h3>
+                  <p className="muted">Delete a post permanently.</p>
+                  {posts.length === 0 ? (
+                    <p className="muted">No posts yet.</p>
+                  ) : (
+                    <div className="owner-list">
+                      {posts.map((post) => (
+                        <div className="owner-item" key={keyOf(post)}>
+                          <span className="oi-cat">{post.type}</span>
+                          <span className="oi-title">{post.title}</span>
+                          <button
+                            className="oi-del"
+                            onClick={() => deletePost(post)}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </section>
               </>
             ) : (
